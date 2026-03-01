@@ -90,8 +90,17 @@ class SettingController extends Controller
      */
     protected function getSettingsConfig(): Collection
     {
-        return menu()
-            ->getItems('admin')
-            ->filter(fn (MenuItem $item) => $item->getKey() === 'settings');
+        $generalMenu = menu()->getAdminMenuByKey('general');
+
+        if ($generalMenu && $generalMenu->haveChildren()) {
+            $settingsMenu = $generalMenu->getChildren()
+                ->first(fn (MenuItem $item) => $item->getKey() === 'general.settings');
+
+            if ($settingsMenu && $settingsMenu->haveChildren()) {
+                return collect([$settingsMenu]);
+            }
+        }
+
+        return collect();
     }
 }
